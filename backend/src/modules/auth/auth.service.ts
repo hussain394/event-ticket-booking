@@ -1,9 +1,8 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { Role } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { prisma } from '../../db/prisma';
-import { env } from '../../config/env';
 import { AppError } from '../../utils/AppError';
+import { signAccessToken } from '../../utils/jwt';
 import { RegisterInput } from './auth.schemas';
 
 export interface AuthUserDto {
@@ -18,9 +17,18 @@ export interface AuthResponseDto {
   token: string;
 }
 
+function toAuthUserDto(user: User): AuthUserDto {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+}
+
 /**
  * Registers a new user with role USER, hashes their password with bcrypt (cost 10),
- * and issues a signed JWT.
+ * and issues a signed JWT. Rejects duplicate emails with 409 EMAIL_TAKEN.
  */
 export async function register(input: RegisterInput): Promise<AuthResponseDto> {
   const email = input.email.trim().toLowerCase();
@@ -44,17 +52,8 @@ export async function register(input: RegisterInput): Promise<AuthResponseDto> {
     },
   });
 
-  const token = jwt.sign({ sub: user.id, role: user.role }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
-  });
-
   return {
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    },
-    token,
+    user: toAuthUserDto(user),
+    token: signAccessToken(user.id, user.role),
   };
 }

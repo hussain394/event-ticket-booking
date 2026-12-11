@@ -468,12 +468,12 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `POST /api/auth/register` → body `{ name, email, password }`
 
 ### 🔴 Red — write these tests first (`tests/integration/auth.register.test.ts`)
-- [ ] `201` + returns `{ user: { id, name, email, role: "USER" }, token }`
-- [ ] Password is not returned and is stored hashed (assert DB value ≠ plain text, `bcrypt.compare` true)
-- [ ] `409 EMAIL_TAKEN` when email already registered
-- [ ] Email is case-insensitive / trimmed (`Test@X.com == test@x.com`)
-- [ ] `400 VALIDATION_ERROR` for: missing name, invalid email, password < 8 chars
-- [ ] Sending `role: "ADMIN"` in body still creates `USER`
+- [x] `201` + returns `{ user: { id, name, email, role: "USER" }, token }`
+- [x] Password is not returned and is stored hashed (assert DB value ≠ plain text, `bcrypt.compare` true)
+- [x] `409 EMAIL_TAKEN` when email already registered
+- [x] Email is case-insensitive / trimmed (`Test@X.com == test@x.com`)
+- [x] `400 VALIDATION_ERROR` for: missing name, invalid email, password < 8 chars
+- [x] Sending `role: "ADMIN"` in body still creates `USER`
 
 ```bash
 git add backend/tests/integration/auth.register.test.ts
@@ -484,11 +484,11 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🟢 Green — implement
-- [ ] `AppError` class (`statusCode`, `code`, `message`)
-- [ ] `errorHandler` middleware → formats `{ error: { code, message, details? } }`; zod errors → 400
-- [ ] `validate(schema)` middleware
-- [ ] `auth.schemas.ts` (zod), `auth.service.register()` (hash with bcrypt, cost 10), `auth.controller`, `auth.routes`
-- [ ] Mount at `/api/auth`
+- [x] `AppError` class (`statusCode`, `code`, `message`)
+- [x] `errorHandler` middleware → formats `{ error: { code, message, details? } }`; zod errors → 400
+- [x] `validate(schema)` middleware
+- [x] `auth.schemas.ts` (zod), `auth.service.register()` (hash with bcrypt, cost 10), `auth.controller`, `auth.routes`
+- [x] Mount at `/api/auth`
 
 ```bash
 git add backend/src
@@ -501,8 +501,8 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🔵 Refactor
-- [ ] Extract JWT signing into `utils/jwt.ts`; tidy naming; add JSDoc comments
-- [ ] Tests still green
+- [x] Extract JWT signing into `utils/jwt.ts`; tidy naming; add JSDoc comments
+- [x] Tests still green
 
 ```bash
 git add backend/src
@@ -519,12 +519,12 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `POST /api/auth/login` → body `{ email, password }`
 
 ### 🔴 Red (`tests/integration/auth.login.test.ts`)
-- [ ] `200` + `{ user, token }` with correct credentials
-- [ ] Token decodes to `{ sub: userId, role }` and has an expiry
-- [ ] `401 INVALID_CREDENTIALS` for wrong password
-- [ ] `401 INVALID_CREDENTIALS` for unknown email (same message — don't leak which one)
-- [ ] `400` for missing fields
-- [ ] Unit test `utils/jwt.ts`: sign/verify round-trip; tampered token fails
+- [x] `200` + `{ user, token }` with correct credentials
+- [x] Token decodes to `{ sub: userId, role }` and has an expiry
+- [x] `401 INVALID_CREDENTIALS` for wrong password
+- [x] `401 INVALID_CREDENTIALS` for unknown email (same message — don't leak which one)
+- [x] `400` for missing fields
+- [x] Unit test `utils/jwt.ts`: sign/verify round-trip; tampered token fails
 
 ```bash
 git add backend/tests
@@ -535,7 +535,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🟢 Green
-- [ ] `auth.service.login()`, route, controller
+- [x] `auth.service.login()`, route, controller
 
 ```bash
 git add backend/src
@@ -559,12 +559,12 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 8 — Auth Middleware & Admin Guard (TDD)
 
 ### 🔴 Red (`tests/unit/middleware.test.ts` or integration using a temporary protected test route)
-- [ ] `authenticate`: no header → `401 UNAUTHENTICATED`
-- [ ] Malformed header (`Token abc`) → `401`
-- [ ] Expired/invalid token → `401`
-- [ ] Token for a deleted user → `401`
-- [ ] Valid token → `req.user = { id, role }`, calls `next()`
-- [ ] `requireAdmin`: `USER` → `403 FORBIDDEN`; `ADMIN` → passes
+- [x] `authenticate`: no header → `401 UNAUTHENTICATED`
+- [x] Malformed header (`Token abc`) → `401`
+- [x] Expired/invalid token → `401`
+- [x] Token for a deleted user → `401`
+- [x] Valid token → `req.user = { id, role }`, calls `next()`
+- [x] `requireAdmin`: `USER` → `403 FORBIDDEN`; `ADMIN` → passes
 
 ```bash
 git add backend/tests
@@ -575,7 +575,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🟢 Green
-- [ ] Implement both middlewares; extend Express `Request` type (`src/types/express.d.ts`)
+- [x] Implement both middlewares; extend Express `Request` type (`src/types/express.d.ts`)
 
 ```bash
 git add backend/src
@@ -592,13 +592,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `POST /api/events` (Admin) → `{ code, name, venue, category, dateTime, price, seatsAvailable }`
 
 ### 🔴 Red (`tests/integration/events.create.test.ts`)
-- [ ] `201` + created event (price serialised as number/string consistently, e.g. `"1499.00"` or `1499` — pick one and document)
-- [ ] `401` without token
-- [ ] `403` for normal user
-- [ ] `409 EVENT_CODE_EXISTS` when code already used (business rule: unique event code)
-- [ ] Code uniqueness is case-insensitive? → decide (recommended: store codes uppercased, so `rock-01` and `ROCK-01` clash). Test it.
-- [ ] `400` for: missing fields, invalid category, invalid date, `price < 0`, `seatsAvailable` negative or non-integer
-- [ ] Creating an event in the past → `400` (sensible; document it)
+- [x] `201` + created event (price serialised as number/string consistently, e.g. `"1499.00"` or `1499` — pick one and document)
+- [x] `401` without token
+- [x] `403` for normal user
+- [x] `409 EVENT_CODE_EXISTS` when code already used (business rule: unique event code)
+- [x] Code uniqueness is case-insensitive? → decide (recommended: store codes uppercased, so `rock-01` and `ROCK-01` clash). Test it.
+- [x] `400` for: missing fields, invalid category, invalid date, `price < 0`, `seatsAvailable` negative or non-integer
+- [x] Creating an event in the past → `400` (sensible; document it)
 
 ```bash
 git add backend/tests
@@ -609,7 +609,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🟢 Green
-- [ ] Zod schema, service (catch Prisma `P2002` → 409 or pre-check), controller, route with `authenticate`, `requireAdmin`
+- [x] Zod schema, service (catch Prisma `P2002` → 409 or pre-check), controller, route with `authenticate`, `requireAdmin`
 
 ```bash
 git add backend/src
@@ -620,7 +620,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🔵 Refactor
-- [ ] Introduce an `eventMapper` / serializer (Decimal → output format) reused everywhere
+- [x] Introduce an `eventMapper` / serializer (Decimal → output format) reused everywhere
 
 ```bash
 git add backend/src
@@ -637,11 +637,11 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `GET /api/events` (Authenticated)
 
 ### 🔴 Red
-- [ ] `401` without token
-- [ ] Returns only events with `dateTime > now`, sorted ascending by date
-- [ ] Past events excluded
-- [ ] Sold-out future events are included (UI disables button)
-- [ ] Empty array when none
+- [x] `401` without token
+- [x] Returns only events with `dateTime > now`, sorted ascending by date
+- [x] Past events excluded
+- [x] Sold-out future events are included (UI disables button)
+- [x] Empty array when none
 - [ ] (Optional) pagination `?page=&limit=` → returns `{ data, meta: { page, limit, total } }` — decide shape now
 
 ```bash

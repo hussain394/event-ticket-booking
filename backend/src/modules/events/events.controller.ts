@@ -14,3 +14,16 @@ export async function createEventController(
     next(err);
   }
 }
+
+export async function listUpcomingEventsController(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const events = await eventsService.listUpcomingEvents();
+    res.status(200).json(events);
+  } catch (err) {
+    next(err);
+  }
+}

@@ -28,3 +28,19 @@ export async function createEvent(input: CreateEventInput): Promise<EventDto> {
     throw err;
   }
 }
+
+/**
+ * Returns all upcoming events (`dateTime > now`), sorted ascending by date/time.
+ */
+export async function listUpcomingEvents(): Promise<EventDto[]> {
+  const events = await prisma.event.findMany({
+    where: {
+      dateTime: { gt: new Date() },
+    },
+    orderBy: {
+      dateTime: 'asc',
+    },
+  });
+
+  return events.map(toEventDto);
+}

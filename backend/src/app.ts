@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env';
 import { authRouter } from './modules/auth/auth.routes';
+import { eventsRouter } from './modules/events/events.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 /**
@@ -26,6 +27,7 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventsRouter);
 
   app.use(errorHandler);
 

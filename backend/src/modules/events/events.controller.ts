@@ -1,0 +1,16 @@
+import { NextFunction, Request, Response } from 'express';
+import * as eventsService from './events.service';
+import { CreateEventInput } from './events.schemas';
+
+export async function createEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const event = await eventsService.createEvent(req.body as CreateEventInput);
+    res.status(201).json(event);
+  } catch (err) {
+    next(err);
+  }
+}

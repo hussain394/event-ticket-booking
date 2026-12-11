@@ -216,25 +216,25 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 3 — Backend Scaffold & Tooling
 
 ### Tasks
-- [ ] Init package
+- [x] Init package
   ```bash
   cd backend
   npm init -y
   ```
-- [ ] Install runtime deps
+- [x] Install runtime deps
   ```bash
   npm i express cors helmet morgan dotenv zod bcryptjs jsonwebtoken @prisma/client
   ```
-- [ ] Install dev deps
+- [x] Install dev deps
   ```bash
   npm i -D typescript ts-node-dev @types/node @types/express @types/cors @types/morgan @types/bcryptjs @types/jsonwebtoken \
     prisma jest ts-jest @types/jest supertest @types/supertest \
     eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin prettier eslint-config-prettier \
     dotenv-cli jest-junit
   ```
-- [ ] `npx tsc --init` → set `"strict": true`, `"outDir": "dist"`, `"rootDir": "src"`, `"esModuleInterop": true`, `"target": "ES2022"`, `"module": "commonjs"`
-- [ ] ESLint + Prettier config files (`.eslintrc.cjs`, `.prettierrc`)
-- [ ] Folder structure
+- [x] `npx tsc --init` → set `"strict": true`, `"outDir": "dist"`, `"rootDir": "src"`, `"esModuleInterop": true`, `"target": "ES2022"`, `"module": "commonjs"`
+- [x] ESLint + Prettier config files (`.eslintrc.cjs`, `.prettierrc`)
+- [x] Folder structure
   ```text
   backend/
   ├── prisma/
@@ -262,7 +262,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
       ├── unit/
       └── integration/
   ```
-- [ ] `.env.example` (committed) and `.env` / `.env.test` (not committed)
+- [x] `.env.example` (committed) and `.env` / `.env.test` (not committed)
   ```dotenv
   # .env.example
   PORT=4000
@@ -274,7 +274,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
   ADMIN_PASSWORD=Admin@123
   ```
   `.env.test` = same, but `DATABASE_URL` points to `ticket_booking_test`.
-- [ ] `package.json` scripts
+- [x] `package.json` scripts
   ```json
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
@@ -290,8 +290,8 @@ Co-authored-by: Claude <noreply@anthropic.com>"
     "test:coverage": "dotenv -e .env.test -- jest --runInBand --coverage"
   }
   ```
-- [ ] `jest.config.js` (`preset: 'ts-jest'`, `testEnvironment: 'node'`, `globalSetup`, `setupFilesAfterEach` if needed, coverage from `src/**/*.ts` excluding `server.ts`)
-- [ ] First TDD cycle — health check
+- [x] `jest.config.js` (`preset: 'ts-jest'`, `testEnvironment: 'node'`, `globalSetup`, `setupFilesAfterEach` if needed, coverage from `src/**/*.ts` excluding `server.ts`)
+- [x] First TDD cycle — health check
   - 🔴 Write `tests/integration/health.test.ts`: `GET /api/health` → `200 { status: "ok" }`. Run → fails.
   - 🟢 Implement `app.ts` with the route. Run → passes.
 

@@ -4,6 +4,7 @@ module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
+  cacheDirectory: '<rootDir>/.jest-cache',
   clearMocks: true,
   collectCoverageFrom: [
     'src/**/*.ts',

@@ -178,21 +178,21 @@ git push -u origin main
 ## Phase 2 — PostgreSQL + pgAdmin Setup
 
 ### Tasks
-- [ ] Open pgAdmin 4 → Servers → connect to local server (user `postgres`)
-- [ ] Create a dedicated login role
+- [x] Open pgAdmin 4 → Servers → connect to local server (user `postgres`)
+- [x] Create a dedicated login role
   - pgAdmin: Login/Group Roles → Create → name `ticket_app`, password set, privileges: Can login, Create databases (Prisma needs this for its shadow DB during `migrate dev`)
   - Or SQL (Query Tool):
     ```sql
     CREATE ROLE ticket_app WITH LOGIN PASSWORD 'change_me' CREATEDB;
     ```
-- [ ] Create two databases, owner `ticket_app`:
+- [x] Create two databases, owner `ticket_app`:
   - `ticket_booking_dev` — local development
   - `ticket_booking_test` — automated tests only (wiped constantly)
   ```sql
   CREATE DATABASE ticket_booking_dev OWNER ticket_app;
   CREATE DATABASE ticket_booking_test OWNER ticket_app;
   ```
-- [ ] Verify both appear under Databases in pgAdmin
+- [x] Verify both appear under Databases in pgAdmin
 - [x] Note connection strings (go in `.env`, never committed):
   ```text
   postgresql://ticket_app:change_me@localhost:5432/ticket_booking_dev?schema=public
@@ -325,8 +325,8 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 4 — Database Schema (Prisma)
 
 ### Tasks
-- [ ] `npx prisma init` (then edit generated files)
-- [ ] Write `prisma/schema.prisma`
+- [x] `npx prisma init` (then edit generated files)
+- [x] Write `prisma/schema.prisma`
   ```prisma
   generator client {
     provider = "prisma-client-js"
@@ -398,20 +398,20 @@ Co-authored-by: Claude <noreply@anthropic.com>"
     @@index([eventId])
   }
   ```
-- [ ] Add DB-level guard against negative seats (create migration with `--create-only`, then append SQL):
+- [x] Add DB-level guard against negative seats (create migration with `--create-only`, then append SQL):
   ```sql
   ALTER TABLE "Event" ADD CONSTRAINT "seats_non_negative" CHECK ("seatsAvailable" >= 0);
   ALTER TABLE "Booking" ADD CONSTRAINT "tickets_positive" CHECK ("tickets" >= 1);
   ```
-- [ ] Run migration on dev DB: `npx prisma migrate dev --name init`
-- [ ] Open pgAdmin → `ticket_booking_dev` → Schemas → `public` → Tables → confirm `User`, `Event`, `Booking`, `_prisma_migrations` and the check constraints exist
-- [ ] Write `prisma/seed.ts`:
+- [x] Run migration on dev DB: `npx prisma migrate dev --name init`
+- [x] Open pgAdmin → `ticket_booking_dev` → Schemas → `public` → Tables → confirm `User`, `Event`, `Booking`, `_prisma_migrations` and the check constraints exist
+- [x] Write `prisma/seed.ts`:
   - Upsert admin user from `ADMIN_EMAIL`/`ADMIN_PASSWORD` (role `ADMIN`)
   - Upsert one normal demo user (`user@tickets.dev` / `User@123`)
   - Insert 8–12 sample events across all categories, mix of future dates, one sold out (`seatsAvailable: 0`), one in the past
-- [ ] Register seed in `package.json`: `"prisma": { "seed": "ts-node prisma/seed.ts" }`
-- [ ] `npm run db:seed` → check rows in pgAdmin (View/Edit Data → All Rows)
-- [ ] `src/db/prisma.ts` exporting a single client
+- [x] Register seed in `package.json`: `"prisma": { "seed": "ts-node prisma/seed.ts" }`
+- [x] `npm run db:seed` → check rows in pgAdmin (View/Edit Data → All Rows)
+- [x] `src/db/prisma.ts` exporting a single client
 
 ### ✅ Commits
 ```bash
@@ -435,20 +435,20 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 5 — Test Infrastructure
 
 ### Tasks
-- [ ] `tests/setup/globalSetup.ts` — runs once: `npx prisma migrate reset --force --skip-seed` against `.env.test` DB (guard: abort if `DATABASE_URL` doesn't contain `_test`)
-- [ ] `tests/setup/testDb.ts` — `resetDb()` that truncates all tables:
+- [x] `tests/setup/globalSetup.ts` — runs once: `npx prisma migrate reset --force --skip-seed` against `.env.test` DB (guard: abort if `DATABASE_URL` doesn't contain `_test`)
+- [x] `tests/setup/testDb.ts` — `resetDb()` that truncates all tables:
   ```sql
   TRUNCATE "Booking", "Event", "User" RESTART IDENTITY CASCADE;
   ```
   Call in `beforeEach` of integration tests. Disconnect Prisma in `afterAll`.
-- [ ] `tests/setup/factories.ts` — helpers:
+- [x] `tests/setup/factories.ts` — helpers:
   - `createUser({ role? })` → returns user + plain password
   - `createAdmin()`
   - `tokenFor(user)` → signed JWT
   - `createEvent(overrides?)` → future event with unique code by default
   - `futureDate(days)`, `pastDate(days)`
-- [ ] Sanity test: `factories.test.ts` creates a user and event and reads them back
-- [ ] Run `npm test` → green
+- [x] Sanity test: `factories.test.ts` creates a user and event and reads them back
+- [x] Run `npm test` → green
 
 ### ✅ Commit
 ```bash

@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env';
+import { authRouter } from './modules/auth/auth.routes';
+import { errorHandler } from './middleware/errorHandler';
 
 /**
  * Builds and configures the Express application without starting the HTTP server,
@@ -22,6 +24,10 @@ export function createApp(): Express {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRouter);
+
+  app.use(errorHandler);
 
   return app;
 }

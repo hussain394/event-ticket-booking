@@ -155,7 +155,7 @@ Use the name of whichever tool you actually used (Claude, ChatGPT, Copilot, Gemi
 - [x] Placeholder `README.md` with project title + one-line description
 - [x] Add this `tasks.md`
 - [x] Add `.gitkeep` in empty folders (`prompts/`, `docs/screenshots/`, `docs/test-reports/`) so they're tracked
-- [ ] Create GitHub repo (public) and connect remote
+- [x] Create GitHub repo (public) and connect remote
   ```bash
   git remote add origin https://github.com/<your-username>/event-ticket-booking.git
   ```
@@ -193,12 +193,12 @@ git push -u origin main
   CREATE DATABASE ticket_booking_test OWNER ticket_app;
   ```
 - [ ] Verify both appear under Databases in pgAdmin
-- [ ] Note connection strings (go in `.env`, never committed):
+- [x] Note connection strings (go in `.env`, never committed):
   ```text
   postgresql://ticket_app:change_me@localhost:5432/ticket_booking_dev?schema=public
   postgresql://ticket_app:change_me@localhost:5432/ticket_booking_test?schema=public
   ```
-- [ ] Write `docs/database-setup.md` with the steps above (pgAdmin clicks + SQL) — reviewers will follow it
+- [x] Write `docs/database-setup.md` with the steps above (pgAdmin clicks + SQL) — reviewers will follow it
 
 ### ✅ Commit
 ```bash

@@ -3,7 +3,7 @@ import { Role, User } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 import { AppError } from '../../utils/AppError';
 import { signAccessToken } from '../../utils/jwt';
-import { RegisterInput } from './auth.schemas';
+import { LoginInput, RegisterInput } from './auth.schemas';
 
 export interface AuthUserDto {
   id: string;
@@ -23,6 +23,13 @@ function toAuthUserDto(user: User): AuthUserDto {
     name: user.name,
     email: user.email,
     role: user.role,
+  };
+}
+
+function buildAuthResponse(user: User): AuthResponseDto {
+  return {
+    user: toAuthUserDto(user),
+    token: signAccessToken(user.id, user.role),
   };
 }
 
@@ -52,8 +59,24 @@ export async function register(input: RegisterInput): Promise<AuthResponseDto> {
     },
   });
 
-  return {
-    user: toAuthUserDto(user),
-    token: signAccessToken(user.id, user.role),
-  };
+  return buildAuthResponse(user);
+}
+
+/**
+ * Authenticates an existing user by email and password and issues a signed JWT.
+ * Returns the same 401 INVALID_CREDENTIALS error whether the email or password is wrong.
+ */
+export async function login(input: LoginInput): Promise<AuthResponseDto> {
+  const email = input.email.trim().toLowerCase();
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  const isPasswordValid = user ? await bcrypt.compare(input.password, user.passwordHash) : false;
+
+  if (!user || !isPasswordValid) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
+  }
+
+  return buildAuthResponse(user);
 }

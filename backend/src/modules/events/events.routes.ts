@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate';
 import { requireAdmin } from '../../middleware/requireAdmin';
 import { validate } from '../../middleware/validate';
+import { bookTicketsSchema } from '../bookings/bookings.schemas';
+import { bookTicketsController } from '../bookings/bookings.controller';
 import {
   createEventSchema,
   eventIdParamSchema,
@@ -40,4 +42,11 @@ eventsRouter.delete(
   requireAdmin,
   validate(eventIdParamSchema, 'params'),
   deleteEventController,
+);
+eventsRouter.post(
+  '/:id/book',
+  authenticate,
+  validate(eventIdParamSchema, 'params'),
+  validate(bookTicketsSchema, 'body', 'INVALID_TICKET_COUNT'),
+  bookTicketsController,
 );

@@ -52,5 +52,12 @@ export const searchEventsQuerySchema = z
     { message: 'dateFrom cannot be after dateTo', path: ['dateFrom'] },
   );
 
+export const eventIdParamSchema = z.object({
+  id: z.string().uuid('Invalid event ID'),
+});
+
+export const updateEventSchema = createEventSchema.partial();
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

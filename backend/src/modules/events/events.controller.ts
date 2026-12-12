@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import * as eventsService from './events.service';
-import { CreateEventInput, SearchEventsQuery } from './events.schemas';
+import { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
 export async function createEventController(
   req: Request,
@@ -36,6 +36,35 @@ export async function searchEventsController(
   try {
     const events = await eventsService.searchEvents(res.locals.query as SearchEventsQuery);
     res.status(200).json(events);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const event = await eventsService.updateEvent(
+      req.params.id as string,
+      req.body as UpdateEventInput,
+    );
+    res.status(200).json(event);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    await eventsService.deleteEvent(req.params.id as string);
+    res.status(204).send();
   } catch (err) {
     next(err);
   }

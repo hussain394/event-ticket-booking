@@ -1,6 +1,9 @@
 import { EventCategory } from '@prisma/client';
 import { z } from 'zod';
 
+const emptyToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
 export const createEventSchema = z.object({
   code: z
     .string()
@@ -23,4 +26,31 @@ export const createEventSchema = z.object({
     .nonnegative('Seats available cannot be negative'),
 });
 
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+    venue: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+    category: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() !== '' ? value.trim().toUpperCase() : undefined),
+      z.nativeEnum(EventCategory).optional(),
+    ),
+    dateFrom: z.preprocess(emptyToUndefined, z.coerce.date({ message: 'Invalid dateFrom' }).optional()),
+    dateTo: z.preprocess(emptyToUndefined, z.coerce.date({ message: 'Invalid dateTo' }).optional()),
+    minPrice: z.preprocess(emptyToUndefined, z.coerce.number().nonnegative().finite().optional()),
+    maxPrice: z.preprocess(emptyToUndefined, z.coerce.number().nonnegative().finite().optional()),
+  })
+  .refine(
+    (data) =>
+      data.minPrice === undefined || data.maxPrice === undefined || data.minPrice <= data.maxPrice,
+    { message: 'minPrice cannot exceed maxPrice', path: ['minPrice'] },
+  )
+  .refine(
+    (data) =>
+      data.dateFrom === undefined ||
+      data.dateTo === undefined ||
+      data.dateFrom.getTime() <= data.dateTo.getTime(),
+    { message: 'dateFrom cannot be after dateTo', path: ['dateFrom'] },
+  );
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

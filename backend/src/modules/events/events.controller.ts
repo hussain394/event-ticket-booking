@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import * as eventsService from './events.service';
-import { CreateEventInput } from './events.schemas';
+import { CreateEventInput, SearchEventsQuery } from './events.schemas';
 
 export async function createEventController(
   req: Request,
@@ -22,6 +22,19 @@ export async function listUpcomingEventsController(
 ): Promise<void> {
   try {
     const events = await eventsService.listUpcomingEvents();
+    res.status(200).json(events);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function searchEventsController(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const events = await eventsService.searchEvents(res.locals.query as SearchEventsQuery);
     res.status(200).json(events);
   } catch (err) {
     next(err);

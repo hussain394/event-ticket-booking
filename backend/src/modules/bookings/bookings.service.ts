@@ -1,26 +1,6 @@
-import { Booking, BookingStatus } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 import { AppError } from '../../utils/AppError';
-
-export interface BookingDto {
-  id: string;
-  eventId: string;
-  tickets: number;
-  totalPrice: number;
-  status: BookingStatus;
-  bookedAt: string;
-}
-
-function toBookingDto(booking: Booking): BookingDto {
-  return {
-    id: booking.id,
-    eventId: booking.eventId,
-    tickets: booking.tickets,
-    totalPrice: Number(booking.totalPrice.toFixed(2)),
-    status: booking.status,
-    bookedAt: booking.bookedAt.toISOString(),
-  };
-}
+import { BookingDto, calculateTotalPrice, toBookingDto } from './bookings.mapper';
 
 /**
  * Books `tickets` for `userId` on `eventId` inside an atomic transaction.
@@ -71,7 +51,7 @@ export async function bookTickets(
         userId,
         eventId,
         tickets,
-        totalPrice: event.price.mul(tickets),
+        totalPrice: calculateTotalPrice(event.price, tickets),
       },
     });
 

@@ -9,11 +9,14 @@ import {
   eventIdParamSchema,
   searchEventsQuerySchema,
   updateEventSchema,
+  addSeatsSchema,
 } from './events.schemas';
 import {
   createEventController,
+  addSeatsController,
   deleteEventController,
   listUpcomingEventsController,
+  listAllEventsController,
   searchEventsController,
   updateEventController,
 } from './events.controller';
@@ -21,13 +24,20 @@ import {
 export const eventsRouter = Router();
 
 eventsRouter.get('/', authenticate, listUpcomingEventsController);
+eventsRouter.get('/admin', authenticate, requireAdmin, listAllEventsController);
 eventsRouter.get(
   '/search',
   authenticate,
   validate(searchEventsQuerySchema, 'query'),
   searchEventsController,
 );
-eventsRouter.post('/', authenticate, requireAdmin, validate(createEventSchema), createEventController);
+eventsRouter.post(
+  '/',
+  authenticate,
+  requireAdmin,
+  validate(createEventSchema),
+  createEventController,
+);
 eventsRouter.put(
   '/:id',
   authenticate,
@@ -49,4 +59,12 @@ eventsRouter.post(
   validate(eventIdParamSchema, 'params'),
   validate(bookTicketsSchema, 'body', 'INVALID_TICKET_COUNT'),
   bookTicketsController,
+);
+eventsRouter.post(
+  '/:id/add-seats',
+  authenticate,
+  requireAdmin,
+  validate(eventIdParamSchema, 'params'),
+  validate(addSeatsSchema),
+  addSeatsController,
 );

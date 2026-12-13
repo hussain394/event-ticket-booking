@@ -31,10 +31,14 @@ export const searchEventsQuerySchema = z
     name: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
     venue: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
     category: z.preprocess(
-      (value) => (typeof value === 'string' && value.trim() !== '' ? value.trim().toUpperCase() : undefined),
+      (value) =>
+        typeof value === 'string' && value.trim() !== '' ? value.trim().toUpperCase() : undefined,
       z.nativeEnum(EventCategory).optional(),
     ),
-    dateFrom: z.preprocess(emptyToUndefined, z.coerce.date({ message: 'Invalid dateFrom' }).optional()),
+    dateFrom: z.preprocess(
+      emptyToUndefined,
+      z.coerce.date({ message: 'Invalid dateFrom' }).optional(),
+    ),
     dateTo: z.preprocess(emptyToUndefined, z.coerce.date({ message: 'Invalid dateTo' }).optional()),
     minPrice: z.preprocess(emptyToUndefined, z.coerce.number().nonnegative().finite().optional()),
     maxPrice: z.preprocess(emptyToUndefined, z.coerce.number().nonnegative().finite().optional()),
@@ -54,6 +58,10 @@ export const searchEventsQuerySchema = z
 
 export const eventIdParamSchema = z.object({
   id: z.string().uuid('Invalid event ID'),
+});
+
+export const addSeatsSchema = z.object({
+  seats: z.number().int('Seats must be a whole number').min(1, 'At least one seat must be added'),
 });
 
 export const updateEventSchema = createEventSchema.partial();

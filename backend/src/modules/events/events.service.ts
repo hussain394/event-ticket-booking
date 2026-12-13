@@ -5,6 +5,7 @@ import { buildEventFilter } from './events.filter';
 import { EventDto, toEventDto } from './events.mapper';
 import { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
+/** Converts common Prisma event constraint failures into stable API errors. */
 function handlePrismaEventError(err: unknown): never {
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2025') {
@@ -55,6 +56,12 @@ export async function listUpcomingEvents(): Promise<EventDto[]> {
   return events.map(toEventDto);
 }
 
+/** Lists every event for administrators, including past and sold-out events. */
+export async function listAllEvents(): Promise<EventDto[]> {
+  const events = await prisma.event.findMany({ orderBy: { dateTime: "asc" } });
+  return events.map(toEventDto);
+}
+
 /**
  * Searches upcoming events matching all provided filters (combined with AND),
  * excluding past events, sorted ascending by date/time.
@@ -81,9 +88,7 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
         ...(input.venue !== undefined ? { venue: input.venue } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
         ...(input.dateTime !== undefined ? { dateTime: input.dateTime } : {}),
-        ...(input.price !== undefined
-          ? { price: new Prisma.Decimal(input.price.toFixed(2)) }
-          : {}),
+        ...(input.price !== undefined ? { price: new Prisma.Decimal(input.price.toFixed(2)) } : {}),
         ...(input.seatsAvailable !== undefined ? { seatsAvailable: input.seatsAvailable } : {}),
       },
     });
@@ -102,4 +107,21 @@ export async function deleteEvent(id: string): Promise<void> {
   } catch (err) {
     handlePrismaEventError(err);
   }
+}
+
+/** Adds seats to an upcoming event; past events cannot be reopened. */
+export async function addSeats(id: string, seats: number): Promise<EventDto> {
+  const event = await prisma.event.findUnique({ where: { id } });
+  if (!event) throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found.');
+  if (event.dateTime <= new Date())
+    throw new AppError(
+      400,
+      'EVENT_ALREADY_STARTED',
+      'Cannot add seats after the event has started.',
+    );
+  const updated = await prisma.event.update({
+    where: { id },
+    data: { seatsAvailable: { increment: seats } },
+  });
+  return toEventDto(updated);
 }

@@ -2,6 +2,19 @@ import { NextFunction, Request, Response } from 'express';
 import * as eventsService from './events.service';
 import { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
+export async function addSeatsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const event = await eventsService.addSeats(req.params.id as string, req.body.seats as number);
+    res.status(200).json(event);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function createEventController(
   req: Request,
   res: Response,
@@ -23,6 +36,18 @@ export async function listUpcomingEventsController(
   try {
     const events = await eventsService.listUpcomingEvents();
     res.status(200).json(events);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listAllEventsController(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    res.status(200).json(await eventsService.listAllEvents());
   } catch (err) {
     next(err);
   }

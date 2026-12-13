@@ -14,6 +14,12 @@ function daysFromNow(days: number, hour = 19): Date {
 }
 
 async function main(): Promise<void> {
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  if (isProduction && (!process.env.ADMIN_EMAIL?.trim() || !process.env.ADMIN_PASSWORD)) {
+    throw new Error('Production seeding requires ADMIN_EMAIL and ADMIN_PASSWORD.');
+  }
+
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@tickets.dev').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';
   const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
@@ -33,21 +39,23 @@ async function main(): Promise<void> {
     },
   });
 
-  const demoUserHash = await bcrypt.hash('User@123', 10);
-  await prisma.user.upsert({
-    where: { email: 'user@tickets.dev' },
-    update: {
-      name: 'Demo User',
-      passwordHash: demoUserHash,
-      role: Role.USER,
-    },
-    create: {
-      name: 'Demo User',
-      email: 'user@tickets.dev',
-      passwordHash: demoUserHash,
-      role: Role.USER,
-    },
-  });
+  if (!isProduction) {
+    const demoUserHash = await bcrypt.hash('User@123', 10);
+    await prisma.user.upsert({
+      where: { email: 'user@tickets.dev' },
+      update: {
+        name: 'Demo User',
+        passwordHash: demoUserHash,
+        role: Role.USER,
+      },
+      create: {
+        name: 'Demo User',
+        email: 'user@tickets.dev',
+        passwordHash: demoUserHash,
+        role: Role.USER,
+      },
+    });
+  }
 
   const sampleEvents = [
     {
@@ -131,33 +139,28 @@ async function main(): Promise<void> {
       price: '799.00',
       seatsAvailable: 90,
     },
-    {
-      code: 'PAST-901',
-      name: 'Winter Jazz Retrospective',
-      venue: 'Blue Frog Lounge, Mumbai',
-      category: EventCategory.CONCERT,
-      dateTime: daysFromNow(-5, 20), // Past event
-      price: '999.00',
-      seatsAvailable: 15,
-    },
   ];
 
-  for (const event of sampleEvents) {
-    await prisma.event.upsert({
-      where: { code: event.code },
-      update: {
-        name: event.name,
-        venue: event.venue,
-        category: event.category,
-        dateTime: event.dateTime,
-        price: event.price,
-        seatsAvailable: event.seatsAvailable,
-      },
-      create: event,
-    });
+  if (isProduction) {
+    await prisma.event.createMany({ data: sampleEvents, skipDuplicates: true });
+  } else {
+    for (const event of sampleEvents) {
+      await prisma.event.upsert({
+        where: { code: event.code },
+        update: {
+          name: event.name,
+          venue: event.venue,
+          category: event.category,
+          dateTime: event.dateTime,
+          price: event.price,
+          seatsAvailable: event.seatsAvailable,
+        },
+        create: event,
+      });
+    }
   }
 
-  console.log('Seed completed: admin user, demo user, and 10 sample events.');
+  console.log(`Seed completed: admin user and ${sampleEvents.length} sample events.`);
 }
 
 main()

@@ -146,13 +146,32 @@ Backend features follow red → green → refactor: failing Jest/Supertest tests
 
 ## Screenshots
 
-Screenshots will be placed in `docs/screenshots/` for login, registration, events, search, booking, bookings, admin forms, and mobile layouts.
+### Login
+![Login page](docs/screenshots/Screenshot%20(214).png)
+
+### Registration
+![Registration page](docs/screenshots/Screenshot%20(215).png)
+
+### Events and search
+![Events page](docs/screenshots/Screenshot%20(216).png)
+
+### My bookings
+![My bookings page](docs/screenshots/Screenshot%20(217).png)
+
+### Admin events
+![Admin events page](docs/screenshots/Screenshot%20(218).png)
+
+### Create event
+![Create event page](docs/screenshots/Screenshot%20(219).png)
+
+### Admin event form
+![Admin event form](docs/screenshots/Screenshot%20(220).png)
 
 ## My AI Usage
 
 GitHub Copilot was used to generate and review TDD scaffolding, identify missing implementation areas, run tests/builds, and draft documentation. I verified AI-generated suggestions against the repository, database behavior, and test failures. In particular, Copilot suggested transaction patterns for concurrency; the final implementation was validated by integration and concurrency tests rather than accepted without evidence. It also helped produce coverage/report structure and completion checklists. AI output was reviewed and corrected where project conventions or test behavior differed.
 
-Complete available prompt/session records are stored in `prompts/`.
+The project prompts are documented in [prompts/prompt.md](prompts/prompt.md).
 
 ## Future Improvements
 

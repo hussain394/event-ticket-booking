@@ -7,6 +7,19 @@ export interface BookingDto {
   totalPrice: number;
   status: BookingStatus;
   bookedAt: string;
+  cancelledAt?: string;
+}
+
+export interface MyBookingDto extends Omit<BookingDto, 'cancelledAt'> {
+  cancelledAt: string | null;
+  canCancel: boolean;
+  event: {
+    name: string;
+    venue: string;
+    dateTime: string;
+    code: string;
+    category: string;
+  };
 }
 
 /**
@@ -27,5 +40,19 @@ export function toBookingDto(booking: Booking): BookingDto {
     totalPrice: Number(booking.totalPrice.toFixed(2)),
     status: booking.status,
     bookedAt: booking.bookedAt.toISOString(),
+    ...(booking.cancelledAt ? { cancelledAt: booking.cancelledAt.toISOString() } : {}),
+  };
+}
+
+export function toMyBookingDto(
+  booking: Booking & {
+    event: { name: string; venue: string; dateTime: Date; code: string; category: string };
+  },
+): MyBookingDto {
+  return {
+    ...toBookingDto(booking),
+    cancelledAt: booking.cancelledAt?.toISOString() ?? null,
+    canCancel: booking.status === BookingStatus.CONFIRMED && booking.event.dateTime > new Date(),
+    event: { ...booking.event, dateTime: booking.event.dateTime.toISOString() },
   };
 }

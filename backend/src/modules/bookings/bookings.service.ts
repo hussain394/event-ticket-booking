@@ -1,6 +1,60 @@
 import { prisma } from '../../db/prisma';
 import { AppError } from '../../utils/AppError';
-import { BookingDto, calculateTotalPrice, toBookingDto } from './bookings.mapper';
+import { BookingDto, calculateTotalPrice, toBookingDto, toMyBookingDto } from './bookings.mapper';
+
+/** Lists a user's bookings newest first, with event details and cancellation eligibility. */
+export async function listMyBookings(userId: string) {
+  const bookings = await prisma.booking.findMany({
+    where: { userId },
+    include: {
+      event: { select: { name: true, venue: true, dateTime: true, code: true, category: true } },
+    },
+    orderBy: { bookedAt: 'desc' },
+  });
+  return bookings.map(toMyBookingDto);
+}
+
+/** Cancels only the owner's confirmed booking before its event starts and returns seats once. */
+export async function cancelBooking(userId: string, bookingId: string): Promise<BookingDto> {
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true },
+    });
+    if (!booking) throw new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+    if (booking.userId !== userId)
+      throw new AppError(403, 'NOT_BOOKING_OWNER', 'You can only cancel your own booking.');
+    if (booking.status === 'CANCELLED')
+      throw new AppError(
+        409,
+        'BOOKING_ALREADY_CANCELLED',
+        'This booking has already been cancelled.',
+      );
+    if (booking.event.dateTime <= new Date())
+      throw new AppError(
+        400,
+        'EVENT_ALREADY_STARTED',
+        'Cannot cancel after the event has started.',
+      );
+
+    const changed = await tx.booking.updateMany({
+      where: { id: bookingId, userId, status: 'CONFIRMED' },
+      data: { status: 'CANCELLED', cancelledAt: new Date() },
+    });
+    if (changed.count === 0)
+      throw new AppError(
+        409,
+        'BOOKING_ALREADY_CANCELLED',
+        'This booking has already been cancelled.',
+      );
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+    const updated = await tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
+    return toBookingDto(updated);
+  });
+}
 
 /**
  * Books `tickets` for `userId` on `eventId` inside an atomic transaction.

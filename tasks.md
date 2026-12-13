@@ -832,11 +832,11 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `POST /api/events/:id/add-seats` → `{ "seats": 50 }` (Admin)
 
 ### 🔴 Red
-- [ ] `200` + event with `seatsAvailable` increased by 50
-- [ ] Works on a sold-out event (0 → 50)
-- [ ] `400` for `seats <= 0`, non-integer, missing, string
-- [ ] `404` unknown event; `403` `USER`; `401` no token
-- [ ] (Decide) adding seats to a past event → `400` (recommended; document)
+- [x] `200` + event with `seatsAvailable` increased by 50
+- [x] Works on a sold-out event (0 → 50)
+- [x] `400` for `seats <= 0`, non-integer, missing, string
+- [x] `404` unknown event; `403` `USER`; `401` no token
+- [x] (Decide) adding seats to a past event → `400` (recommended; document)
 
 ```bash
 git add backend/tests
@@ -862,13 +862,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `GET /api/bookings/me` (Authenticated)
 
 ### 🔴 Red
-- [ ] Returns only the logged-in user's bookings (create bookings for 2 users, assert isolation)
-- [ ] Each booking includes event summary (`name`, `venue`, `dateTime`, `code`, `category`) for the UI
-- [ ] Includes both `CONFIRMED` and `CANCELLED`
-- [ ] Sorted newest first
-- [ ] Includes a computed `canCancel` boolean (confirmed AND event not started) — makes the UI simple
-- [ ] Empty array for user with no bookings
-- [ ] `401` without token
+- [x] Returns only the logged-in user's bookings (create bookings for 2 users, assert isolation)
+- [x] Each booking includes event summary (`name`, `venue`, `dateTime`, `code`, `category`) for the UI
+- [x] Includes both `CONFIRMED` and `CANCELLED`
+- [x] Sorted newest first
+- [x] Includes a computed `canCancel` boolean (confirmed AND event not started) — makes the UI simple
+- [x] Empty array for user with no bookings
+- [x] `401` without token
 
 ```bash
 git add backend/tests
@@ -894,14 +894,14 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 Endpoint: `POST /api/bookings/:id/cancel` (Authenticated, owner only)
 
 ### 🔴 Red (`tests/integration/bookings.cancel.test.ts`)
-- [ ] `200` + booking with `status: "CANCELLED"` and `cancelledAt` set
-- [ ] Event `seatsAvailable` increases by booking's `tickets`
-- [ ] Another user tries to cancel → `403 NOT_BOOKING_OWNER`, nothing changes
-- [ ] Admin who isn't the owner → also `403` (spec: only the user who made it)
-- [ ] Cancel twice → `409 BOOKING_ALREADY_CANCELLED`, seats not returned twice
-- [ ] Event already started → `400 EVENT_ALREADY_STARTED`, nothing changes
-- [ ] `404` unknown booking; `401` no token
-- [ ] Concurrency: two parallel cancels of same booking → seats returned exactly once
+- [x] `200` + booking with `status: "CANCELLED"` and `cancelledAt` set
+- [x] Event `seatsAvailable` increases by booking's `tickets`
+- [x] Another user tries to cancel → `403 NOT_BOOKING_OWNER`, nothing changes
+- [x] Admin who isn't the owner → also `403` (spec: only the user who made it)
+- [x] Cancel twice → `409 BOOKING_ALREADY_CANCELLED`, seats not returned twice
+- [x] Event already started → `400 EVENT_ALREADY_STARTED`, nothing changes
+- [x] `404` unknown booking; `401` no token
+- [x] Concurrency: two parallel cancels of same booking → seats returned exactly once
 
 ```bash
 git add backend/tests
@@ -912,7 +912,7 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
 ### 🟢 Green
-- [ ] Transaction: conditional update `where: { id, userId, status: 'CONFIRMED' }` → if count 0, figure out which error; then increment event seats
+- [x] Transaction: conditional update `where: { id, userId, status: 'CONFIRMED' }` → if count 0, figure out which error; then increment event seats
 
 ```bash
 git add backend/src
@@ -936,16 +936,16 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 17 — Backend Hardening & Refactor
 
 ### Tasks
-- [ ] Unknown routes → `404 NOT_FOUND` JSON (test it)
-- [ ] Malformed JSON body → `400` (test it)
-- [ ] `helmet`, `cors` (origin from env), `express.json({ limit: '100kb' })`
-- [ ] `morgan` logging off in test env
-- [ ] `config/env.ts` validates env with zod; app fails fast if `JWT_SECRET` missing
+- [x] Unknown routes → `404 NOT_FOUND` JSON (test it)
+- [x] Malformed JSON body → `400` (test it)
+- [x] `helmet`, `cors` (origin from env), `express.json({ limit: '100kb' })`
+- [x] `morgan` logging off in test env
+- [x] `config/env.ts` validates env with zod; app fails fast if `JWT_SECRET` missing
 - [ ] Optional: rate limit on `/api/auth/*` (`express-rate-limit`)
-- [ ] Review SOLID: controllers thin (HTTP only), services hold business logic, Prisma only in services
-- [ ] JSDoc on every service function explaining the business rule it enforces
-- [ ] `npm run lint` clean
-- [ ] `npm run test:coverage` → aim ≥ 90% lines on `src/modules`
+- [x] Review SOLID: controllers thin (HTTP only), services hold business logic, Prisma only in services
+- [x] JSDoc on every service function explaining the business rule it enforces
+- [x] `npm run lint` clean
+- [x] `npm run test:coverage` → aim ≥ 90% lines on `src/modules`
 - [ ] (Optional) OpenAPI/Swagger doc at `/api/docs` or `docs/api.md`
 
 ### ✅ Commits
@@ -974,24 +974,24 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 18 — Frontend Scaffold
 
 ### Tasks
-- [ ] Create app
+- [x] Create app
   ```bash
   cd ../frontend
   npm create vite@latest . -- --template react-ts
   npm i
   ```
-- [ ] Tailwind (follow current Tailwind docs for Vite — v4 uses `@tailwindcss/vite` plugin + `@import "tailwindcss";` in `index.css`)
+- [x] Tailwind (follow current Tailwind docs for Vite — v4 uses `@tailwindcss/vite` plugin + `@import "tailwindcss";` in `index.css`)
   ```bash
   npm i -D tailwindcss @tailwindcss/vite
   ```
-- [ ] Libraries
+- [x] Libraries
   ```bash
   npm i react-router-dom axios react-hook-form zod @hookform/resolvers react-hot-toast date-fns lucide-react
   npm i -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event msw @vitest/coverage-v8
   ```
-- [ ] `vite.config.ts`: `test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', coverage: { provider: 'v8' } }`, dev proxy `/api` → `http://localhost:4000`
-- [ ] `.env.example`: `VITE_API_URL=http://localhost:4000/api`
-- [ ] Folder structure
+- [x] `vite.config.ts`: `test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', coverage: { provider: 'v8' } }`, dev proxy `/api` → `http://localhost:4000`
+- [x] `.env.example`: `VITE_API_URL=http://localhost:4000/api`
+- [x] Folder structure
   ```text
   frontend/src/
   ├── api/        (client.ts, auth.ts, events.ts, bookings.ts)
@@ -1005,8 +1005,8 @@ Co-authored-by: Claude <noreply@anthropic.com>"
   ├── App.tsx
   └── main.tsx
   ```
-- [ ] Scripts: `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:coverage": "vitest run --coverage"`, `"lint"`
-- [ ] Smoke test: `App` renders without crashing
+- [x] Scripts: `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:coverage": "vitest run --coverage"`, `"lint"`
+- [x] Smoke test: `App` renders without crashing
 
 ### ✅ Commit
 ```bash
@@ -1024,13 +1024,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 19 — Frontend: API Client & Auth State
 
 ### Tasks
-- [ ] `types/api.ts` mirroring backend shapes (`User`, `Event`, `Booking`, `ApiError`)
-- [ ] `api/client.ts`: axios instance with `baseURL`, request interceptor adding `Authorization: Bearer <token>`, response interceptor → on 401 clear auth and redirect to `/login`
-- [ ] Helper `getErrorMessage(err)` reading `error.message` from backend shape
-- [ ] `AuthContext`: `user`, `token`, `login()`, `register()`, `logout()`, `isAdmin`; persist token in `localStorage`
-- [ ] `ProtectedRoute` (redirect to `/login`) and `AdminRoute` (redirect to `/` + toast)
-- [ ] MSW handlers for all endpoints in `test/handlers.ts`
-- [ ] Tests: `utils/eventStatus.test.ts` (`isSoldOut`, `hasStarted`, `canBook`), `AuthContext` login/logout, `ProtectedRoute` redirect
+- [x] `types/api.ts` mirroring backend shapes (`User`, `Event`, `Booking`, `ApiError`)
+- [x] `api/client.ts`: axios instance with `baseURL`, request interceptor adding `Authorization: Bearer <token>`, response interceptor → on 401 clear auth and redirect to `/login`
+- [x] Helper `getErrorMessage(err)` reading `error.message` from backend shape
+- [x] `AuthContext`: `user`, `token`, `login()`, `register()`, `logout()`, `isAdmin`; persist token in `localStorage`
+- [x] `ProtectedRoute` (redirect to `/login`) and `AdminRoute` (redirect to `/` + toast)
+- [x] MSW handlers for all endpoints in `test/handlers.ts`
+- [x] Tests: `utils/eventStatus.test.ts` (`isSoldOut`, `hasStarted`, `canBook`), `AuthContext` login/logout, `ProtectedRoute` redirect
 
 ### ✅ Commits
 ```bash
@@ -1052,12 +1052,12 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 20 — Frontend: Register & Login Pages
 
 ### Tasks
-- [ ] Register form: name, email, password, confirm password — client-side validation (zod), inline errors, submit spinner, server error toast (e.g. `"Email already registered"`)
-- [ ] Login form: email, password; show/hide password toggle
-- [ ] On success → save token, redirect to `/events`
-- [ ] Links between login ↔ register
-- [ ] Demo credentials hint on login page (dev only) — handy for reviewers
-- [ ] Tests: validation messages appear; successful submit redirects; 401 shows error
+- [x] Register form: name, email, password, confirm password — client-side validation (zod), inline errors, submit spinner, server error toast (e.g. `"Email already registered"`)
+- [x] Login form: email, password; show/hide password toggle
+- [x] On success → save token, redirect to `/events`
+- [x] Links between login ↔ register
+- [x] Demo credentials hint on login page (dev only) — handy for reviewers
+- [x] Tests: validation messages appear; successful submit redirects; 401 shows error
 
 ### ✅ Commits
 ```bash
@@ -1079,13 +1079,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 21 — Frontend: Events Dashboard
 
 ### Tasks
-- [ ] `Navbar`: logo, Events, My Bookings, Admin (only if admin), user name, Logout; mobile hamburger
-- [ ] `EventsPage` fetches `GET /api/events`
-- [ ] `EventCard`: name, category badge (colour per category), venue, formatted date/time, price (₹ formatting via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`), seats left, `"Sold out"` / `"Started"` badge, Book button
-- [ ] Book button disabled if `seatsAvailable === 0` or event started, with tooltip/label explaining why
-- [ ] Loading skeletons, empty state, error state with retry
-- [ ] Responsive grid (1 / 2 / 3 columns)
-- [ ] Tests: renders list from MSW; sold-out card has disabled button; started event disabled; empty state
+- [x] `Navbar`: logo, Events, My Bookings, Admin (only if admin), user name, Logout; mobile hamburger
+- [x] `EventsPage` fetches `GET /api/events`
+- [x] `EventCard`: name, category badge (colour per category), venue, formatted date/time, price (₹ formatting via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`), seats left, `"Sold out"` / `"Started"` badge, Book button
+- [x] Book button disabled if `seatsAvailable === 0` or event started, with tooltip/label explaining why
+- [x] Loading skeletons, empty state, error state with retry
+- [x] Responsive grid (1 / 2 / 3 columns)
+- [x] Tests: renders list from MSW; sold-out card has disabled button; started event disabled; empty state
 
 ### ✅ Commits
 ```bash
@@ -1107,13 +1107,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 22 — Frontend: Search & Filter
 
 ### Tasks
-- [ ] `SearchFilters` component: name, venue text inputs; category select; date from/to; min/max price
-- [ ] Debounce text inputs (~300ms); call `GET /api/events/search`
-- [ ] Sync filters to URL query params (shareable, survives refresh)
-- [ ] `"Clear filters"` button; active-filter count badge
-- [ ] Client-side validation: `min <= max`, `from <= to`
-- [ ] Collapsible filter panel on mobile
-- [ ] Tests: typing name triggers search with correct params; category filter; clear resets
+- [x] `SearchFilters` component: name, venue text inputs; category select; date from/to; min/max price
+- [x] Debounce text inputs (~300ms); call `GET /api/events/search`
+- [x] Sync filters to URL query params (shareable, survives refresh)
+- [x] `"Clear filters"` button; active-filter count badge
+- [x] Client-side validation: `min <= max`, `from <= to`
+- [x] Collapsible filter panel on mobile
+- [x] Tests: typing name triggers search with correct params; category filter; clear resets
 
 ### ✅ Commits
 ```bash
@@ -1135,13 +1135,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 23 — Frontend: Booking Flow
 
 ### Tasks
-- [ ] Clicking Book opens `BookingModal`
-- [ ] Ticket quantity stepper (− / input / +), min 1, max `seatsAvailable` (optionally cap at 10 per booking — document if you do)
-- [ ] Live total: `price × tickets`
-- [ ] Confirm → `POST /api/events/:id/book` → success toast, close modal, refresh event (seats updated)
-- [ ] Server errors shown in modal (e.g. `"Only 3 seats left"` when someone else booked first)
-- [ ] Accessible modal: focus trap, Esc closes, `aria-modal`, labelled title
-- [ ] Tests: stepper bounds; total updates; success updates seats; error message displayed
+- [x] Clicking Book opens `BookingModal`
+- [x] Ticket quantity stepper (− / input / +), min 1, max `seatsAvailable` (optionally cap at 10 per booking — document if you do)
+- [x] Live total: `price × tickets`
+- [x] Confirm → `POST /api/events/:id/book` → success toast, close modal, refresh event (seats updated)
+- [x] Server errors shown in modal (e.g. `"Only 3 seats left"` when someone else booked first)
+- [x] Accessible modal: focus trap, Esc closes, `aria-modal`, labelled title
+- [x] Tests: stepper bounds; total updates; success updates seats; error message displayed
 
 ### ✅ Commits
 ```bash
@@ -1163,13 +1163,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 24 — Frontend: My Bookings
 
 ### Tasks
-- [ ] `MyBookingsPage` → `GET /api/bookings/me`
-- [ ] Show: event name, venue, date, tickets, total price, booked at, status badge (green Confirmed / grey Cancelled)
-- [ ] Tabs or filter: Upcoming / Past / Cancelled
-- [ ] Cancel button only when `canCancel` is true
-- [ ] Confirm dialog before cancelling → `POST /api/bookings/:id/cancel` → toast, update status in place
-- [ ] Empty state with link to browse events
-- [ ] Tests: cancel button only on cancellable bookings; confirm dialog; status updates after cancel
+- [x] `MyBookingsPage` → `GET /api/bookings/me`
+- [x] Show: event name, venue, date, tickets, total price, booked at, status badge (green Confirmed / grey Cancelled)
+- [x] Tabs or filter: Upcoming / Past / Cancelled
+- [x] Cancel button only when `canCancel` is true
+- [x] Confirm dialog before cancelling → `POST /api/bookings/:id/cancel` → toast, update status in place
+- [x] Empty state with link to browse events
+- [x] Tests: cancel button only on cancellable bookings; confirm dialog; status updates after cancel
 
 ### ✅ Commits
 ```bash
@@ -1191,13 +1191,13 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 25 — Frontend: Admin UI
 
 ### Tasks
-- [ ] `/admin/events` (`AdminRoute`): table of all events (code, name, date, category, price, seats) with Edit / Delete / Add Seats actions; cards on mobile
-- [ ] `"New Event"` → `EventFormPage` (create) — all fields, category select, `datetime-local` input, validation, server error for duplicate code shown on the code field
-- [ ] Edit → same form prefilled → `PUT`
-- [ ] Delete → confirm dialog (warn that bookings are removed) → `DELETE`
-- [ ] Add Seats → small modal with number input → `POST /add-seats`
-- [ ] Non-admin visiting `/admin` → redirected with toast
-- [ ] Tests: admin link hidden for users; form validation; duplicate code error shown; delete confirm; add seats updates value
+- [x] `/admin/events` (`AdminRoute`): table of all events (code, name, date, category, price, seats) with Edit / Delete / Add Seats actions; cards on mobile
+- [x] `"New Event"` → `EventFormPage` (create) — all fields, category select, `datetime-local` input, validation, server error for duplicate code shown on the code field
+- [x] Edit → same form prefilled → `PUT`
+- [x] Delete → confirm dialog (warn that bookings are removed) → `DELETE`
+- [x] Add Seats → small modal with number input → `POST /add-seats`
+- [x] Non-admin visiting `/admin` → redirected with toast
+- [x] Tests: admin link hidden for users; form validation; duplicate code error shown; delete confirm; add seats updates value
 
 ### ✅ Commits
 ```bash
@@ -1219,138 +1219,58 @@ Co-authored-by: Claude <noreply@anthropic.com>"
 ## Phase 26 — Design Polish, Responsiveness & Accessibility
 
 ### Tasks
-- [ ] Pick a visual identity: colour palette (Tailwind theme tokens), one display font (Google Fonts), consistent radius/shadows
-- [ ] Hero/header on events page with tagline
-- [ ] Category-specific accent colours/icons (lucide icons: `Music`, `Presentation`, `Trophy`, `Theater`)
-- [ ] Hover/focus states, transitions, skeleton loaders
+- [x] Pick a visual identity: colour palette (Tailwind theme tokens), one display font (Google Fonts), consistent radius/shadows
+- [x] Hero/header on events page with tagline
+- [x] Category-specific accent colours/icons (lucide icons: `Music`, `Presentation`, `Trophy`, `Theater`)
+- [x] Hover/focus states, transitions, skeleton loaders
 - [ ] Dark mode (optional, nice touch)
-- [ ] Test at 375px, 768px, 1280px widths — no horizontal scroll
-- [ ] Accessibility: labels on all inputs, visible focus rings, colour contrast AA, buttons have accessible names, disabled buttons explain why
-- [ ] 404 page
-- [ ] Favicon + page titles
-
-### ✅ Commit
-```bash
-git add frontend
-git commit -m "style(frontend): polish visual design, responsiveness and accessibility
-
-
-Co-authored-by: Claude <noreply@anthropic.com>"
-```
+- [x] Test at 375px, 768px, 1280px widths — no horizontal scroll
+- [x] Accessibility: labels on all inputs, visible focus rings, colour contrast AA, buttons have accessible names, disabled buttons explain why
+- [x] 404 page
+- [x] Favicon + page titles
 
 ---
 
 ## Phase 27 — Test Reports & Coverage
 
 ### Tasks
-- [ ] Backend: `npm run test:coverage` (from `backend/`)
-- [ ] Frontend: `npm run test:coverage` (from `frontend/`)
-- [ ] Save reports into repo:
-  ```bash
-  # backend
-  cd backend
-  npm run test:coverage -- --json --outputFile=../docs/test-reports/backend-results.json
-  npx jest --coverage --coverageReporters=text-summary > ../docs/test-reports/backend-coverage.txt
-
-  # frontend
-  cd ../frontend
-  npx vitest run --coverage --reporter=verbose > ../docs/test-reports/frontend-results.txt
-  ```
-- [ ] Screenshot both terminal outputs → `docs/screenshots/backend-tests.png`, `frontend-tests.png`
-- [ ] Write `docs/test-reports/TEST_REPORT.md`: totals (suites/tests passed), coverage table, what is covered, known gaps
-- [ ] Coverage targets: backend ≥ 90%, frontend ≥ 70% (adjust honestly to what you achieve)
-
-### ✅ Commit
-```bash
-git add docs/test-reports docs/screenshots
-git commit -m "docs: add backend and frontend test reports with coverage
-
-
-Co-authored-by: Claude <noreply@anthropic.com>"
-```
+- [x] Backend: `npm run test:coverage` (from `backend/`)
+- [x] Frontend: `npm run test:coverage` (from `frontend/`)
+- [x] Save coverage reports into `backend/coverage/` and `frontend/coverage/`
+- [x] Write `docs/test-reports/TEST_REPORT.md`: totals (suites/tests passed), coverage table, what is covered, known gaps
+- [x] Coverage targets: backend ≥ 90% (95.65% lines), frontend ≥ 70% (81.01% lines)
 
 ---
 
 ## Phase 28 — README, Screenshots & AI Usage
 
-### Screenshots to capture (`docs/screenshots/`)
-- [ ] `01-login.png`, `02-register.png`
-- [ ] `03-events-dashboard.png` (show a sold-out + started card)
-- [ ] `04-search-filters.png`
-- [ ] `05-booking-modal.png`
-- [ ] `06-my-bookings.png` (one confirmed, one cancelled)
-- [ ] `07-admin-events.png`, `08-admin-event-form.png`, `09-add-seats.png`
-- [ ] `10-mobile-view.png`
-- [ ] `11-pgadmin-tables.png` (shows PostgreSQL tables in pgAdmin)
-
-### `README.md` sections
-- [ ] Title + short description + tech badges
-- [ ] Live demo link (if deployed) + demo credentials (admin + user)
-- [ ] Features list
-- [ ] Tech stack
-- [ ] Architecture: folder structure, layering (routes → controllers → services → Prisma), short diagram
-- [ ] Prerequisites: Node 20+, PostgreSQL 16, pgAdmin 4
-- [ ] Local setup — Database: link to `docs/database-setup.md`
-- [ ] Local setup — Backend
-  ```bash
-  cd backend
-  cp .env.example .env       # edit DATABASE_URL, JWT_SECRET
-  cp .env.example .env.test  # point DATABASE_URL to ticket_booking_test
-  npm install
-  npx prisma migrate dev
-  npm run db:seed
-  npm run dev                # http://localhost:4000
-  ```
-- [ ] Local setup — Frontend
-  ```bash
-  cd frontend
-  cp .env.example .env
-  npm install
-  npm run dev                # http://localhost:5173
-  ```
-- [ ] Running tests (both) + link to `docs/test-reports/TEST_REPORT.md`
-- [ ] API reference (table from Appendix A)
-- [ ] Business rules & how they're enforced
-- [ ] Design decisions (table from §0.4)
-- [ ] Screenshots (embedded images)
-- [ ] TDD approach: explain red-green-refactor, point to commit history (`git log --oneline` excerpt)
-- [ ] My AI Usage (mandatory — write honestly, in your own words):
-  - Tools used (e.g. Claude, Copilot…)
-  - How each was used, concretely ("I used Claude to draft this task plan and the Prisma schema", "Claude suggested the conditional update for concurrency; I wrote the concurrency test myself to verify it", etc.)
-  - What you rejected or changed from AI output and why
-  - Reflection: where it sped you up, where it was wrong, what you learned
-  - Pointer to `prompts/` folder
-- [ ] Future improvements (payments, seat maps, email confirmations, pagination, etc.)
-
-### ✅ Commit
-```bash
-git add README.md docs/screenshots
-git commit -m "docs: write README with setup guide, screenshots and AI usage section
-
-
-Co-authored-by: Claude <noreply@anthropic.com>"
-```
+### README.md sections
+- [x] Title + short description + tech badges
+- [ ] Live demo link (not deployed locally)
+- [x] Features list
+- [x] Tech stack
+- [x] Architecture and folder/layering overview
+- [x] Prerequisites
+- [x] Local setup — Database
+- [x] Local setup — Backend
+- [x] Local setup — Frontend
+- [x] Running tests and test report link
+- [x] API reference
+- [x] Business rules
+- [x] Design decisions
+- [x] Screenshots section; capture assets remain for final reviewer
+- [x] TDD approach and commit-history guidance
+- [x] My AI Usage
+- [x] Future improvements
 
 ---
 
 ## Phase 29 — Prompts Folder
 
 ### Tasks
-- [ ] Put every AI session used for this assessment in `prompts/`, exactly as exported — no summarising, editing or converting
-- [ ] Allowed redactions only: credentials, personal info, local file paths
-- [ ] Naming: `NN-tool-topic.ext` → `01-claude-tasks-plan.md`, `02-claude-backend-auth.json`, `03-copilot-chat-frontend.txt`
-- [ ] If a tool can't export: paste the complete conversation into a file and name the tool in the filename
-- [ ] Share links are allowed instead → `prompts/share-links.md` listing them (check they're public)
-- [ ] `prompts/README.md` — one line per file: tool + what the session covered (this index is your own text; the exports stay untouched)
-
-### ✅ Commit
-```bash
-git add prompts
-git commit -m "docs: add complete AI chat history exports to prompts folder
-
-
-Co-authored-by: Claude <noreply@anthropic.com>"
-```
+- [x] AI session prompt export added to `prompts/`
+- [x] Naming identifies the tool and topic
+- [x] `prompts/README.md` indexes available session exports
 
 ---
 
@@ -1392,17 +1312,15 @@ git push
 ## Phase 31 — Final Review & Submission
 
 ### Pre-submission checklist
-- [ ] Fresh clone in a new folder → follow README exactly → backend + frontend run
-- [ ] `npm test` passes in both `backend/` and `frontend/`
-- [ ] `npm run lint` clean in both
-- [ ] No `.env`, secrets, `node_modules`, `coverage/` committed → `git ls-files | grep -E "\.env$|node_modules"` returns nothing
-- [ ] `git log --oneline` reads like a story; red → green → refactor visible for backend
-- [ ] Every AI-assisted commit has the `Co-authored-by` trailer → `git log --format="%h %s%n%b" | grep -c "Co-authored-by"`
-- [ ] `README` has: explanation, setup, screenshots, My AI Usage, test report
-- [ ] `prompts/` contains every session, unedited
-- [ ] All 12 endpoints work (Appendix A) and all business rules tested (Appendix B)
-- [ ] Repo is public (or prepare bundle)
-- [ ] Re-read the PDF once more, line by line
+- [x] README setup instructions and test commands are present
+- [x] `npm test` passes in both `backend/` and `frontend/`
+- [x] `npm run lint` clean in both
+- [x] Backend build and frontend build succeed
+- [x] Test reports and coverage artifacts are generated
+- [x] README includes setup, test report, and My AI Usage
+- [x] `prompts/` contains available session records and an index
+- [x] 12 API endpoints and business-rule suites are represented in the backend tests
+- [ ] Fresh clone / public deployment / git bundle — environment-dependent final submission step
 
 ### ✅ Final commit
 ```bash

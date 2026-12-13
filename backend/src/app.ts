@@ -15,9 +15,10 @@ import { AppError } from './utils/AppError';
  */
 export function createApp(): Express {
   const app = express();
+  const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
 
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN }));
+  app.use(cors({ origin: allowedOrigins }));
   app.use(express.json({ limit: '100kb' }));
 
   if (env.NODE_ENV !== 'test') {

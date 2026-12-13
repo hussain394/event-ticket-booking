@@ -6,6 +6,8 @@ import { env } from './config/env';
 import { authRouter } from './modules/auth/auth.routes';
 import { eventsRouter } from './modules/events/events.routes';
 import { errorHandler } from './middleware/errorHandler';
+import { bookingsRouter } from './modules/bookings/bookings.routes';
+import { AppError } from './utils/AppError';
 
 /**
  * Builds and configures the Express application without starting the HTTP server,
@@ -28,6 +30,9 @@ export function createApp(): Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/events', eventsRouter);
+  app.use('/api/bookings', bookingsRouter);
+
+  app.use((_req, _res, next) => next(new AppError(404, 'NOT_FOUND', 'Route not found.')));
 
   app.use(errorHandler);
 

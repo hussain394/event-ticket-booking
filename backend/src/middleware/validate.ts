@@ -18,7 +18,9 @@ export function validate<T>(
     const result = schema.safeParse(req[target]);
     if (!result.success) {
       if (errorCode) {
-        next(new AppError(400, errorCode, result.error.issues[0]?.message ?? 'Invalid request data.'));
+        next(
+          new AppError(400, errorCode, result.error.issues[0]?.message ?? 'Invalid request data.'),
+        );
         return;
       }
       next(result.error);

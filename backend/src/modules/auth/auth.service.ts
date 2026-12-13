@@ -17,6 +17,7 @@ export interface AuthResponseDto {
   token: string;
 }
 
+/** Removes password data from the public user response. */
 function toAuthUserDto(user: User): AuthUserDto {
   return {
     id: user.id,
@@ -26,6 +27,7 @@ function toAuthUserDto(user: User): AuthUserDto {
   };
 }
 
+/** Builds the shared user and JWT response for successful authentication. */
 function buildAuthResponse(user: User): AuthResponseDto {
   return {
     user: toAuthUserDto(user),
